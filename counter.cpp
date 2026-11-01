@@ -1,79 +1,79 @@
 #include "counter.h"
 #include "utils.h"
-
-#include <fstream>
-#include <list>
-#include <vector>
 #include <algorithm>
+#include <cctype>
+#include <fstream>
 #include <iomanip>
+#include <string>
+#include <vector>
 
-WordFreq countWords(const std::string& inputPath)
+WordFreq WordCounter::countWords(const std::string& inputPath) const
 {
-    std::ifstream in(inputPath);
-
-    std::list<std::string> lines; // обрабатывать строку сразу
-    std::string line;
-    while (std::getline(in, line))
-        lines.push_back(line);
-    in.close();
-
+    std::ifstream file(inputPath);
     WordFreq freq;
+    std::string line;
 
-    for (const std::string& ln : lines)
+    while (std::getline(file, line))
     {
         std::string word;
-        for (char c : ln)
+
+        for (char c : line)
         {
-            if (isWordChar(c))
+            if (TextUtils::isWordChar(c))
             {
-                word.push_back(c);
+                word += TextUtils::toLower(std::string(1, c));
             }
             else if (!word.empty())
             {
-                ++freq[toLower(word)];
+                ++freq[word];
                 word.clear();
             }
         }
 
         if (!word.empty())
-            ++freq[toLower(word)];
+        {
+            ++freq[word];
+        }
     }
 
     return freq;
 }
 
-std::size_t totalOccurrences(const WordFreq& freq)
+std::size_t WordCounter::totalOccurrences(const WordFreq& freq) const
 {
     std::size_t total = 0;
-    for (const auto& kv : freq)
-        total += kv.second;
+
+    for (const auto& p : freq)
+    {
+        total += p.second;
+    }
+
     return total;
 }
 
-void writeCsv(const WordFreq& freq, std::size_t totalWords, const std::string& outputPath)
+void CsvWriter::writeCsv(const WordFreq& freq, std::size_t totalWords, const std::string& outputPath) const
 {
-    if (totalWords == 0)
-        throw std::runtime_error("No words found in input file.");
+    std::ofstream file(outputPath);
 
-    std::vector<std::pair<std::string, std::size_t>> items(freq.begin(), freq.end());
+    std::vector<std::pair<std::string, std::size_t>> sorted(freq.begin(), freq.end());
 
-    std::sort(items.begin(), items.end(), [](const auto& a, const auto& b)
+    std::sort(sorted.begin(), sorted.end(), [](const auto& a, const auto& b)
         {
             if (a.second != b.second)
-                return a.second > b.second;  
-            return a.first < b.first;        
+            {
+                return a.second > b.second;
+            }
+
+            return a.first < b.first;
         });
 
-    std::ofstream out(outputPath);
+    file << "Word;Frequency;Frequency(%)\n";
+    file << std::fixed << std::setprecision(2);
 
-    out << "Word;Frequency;Frequency(%)\n";
-    out << std::fixed << std::setprecision(2);
-
-    for (const auto& p : items)
+    for (const auto& p : sorted)
     {
-        const double percent = 100.0 * static_cast<double>(p.second) / static_cast<double>(totalWords);
+        const double percent = totalWords == 0 ? 0.0 : 100.0 * static_cast<double>(p.second) / static_cast<double>(totalWords);
 
-        out << p.first << ';' << p.second << ';' << percent << '\n';
+        file << p.first << ';' << p.second << ';' << percent << '\n';
     }
-    out.close();
 }

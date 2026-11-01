@@ -3,8 +3,12 @@
 
 #include <string>
 
-std::string toLower(const std::string& s);
-
-bool isWordChar(char c);
+class TextUtils
+{
+public:
+    static std::string toLower(const std::string& s);
+    static bool isWordChar(char c);
+};
 
 #endif
+

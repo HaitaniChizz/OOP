@@ -1,23 +1,28 @@
 #include "counter.h"
 
 #include <iostream>
+#include <string>
 
 int main(int argc, char** argv)
 {
     if (argc != 3)
     {
-        std::cerr << "Incorrect number of arguments\n";
+        std::cout << "Incorrect number of arguements";
         return 1;
     }
 
-    const std::string inputPath  = argv[1];
+    const std::string inputPath = argv[1];
     const std::string outputPath = argv[2];
 
-    WordFreq freq = countWords(inputPath);
-    const std::size_t total = totalOccurrences(freq);
+    WordCounter counter;
+    WordFreq freq = counter.countWords(inputPath);
+    const std::size_t total = counter.totalOccurrences(freq);
 
-    writeCsv(freq, total, outputPath);
+    CsvWriter writer;
+    writer.writeCsv(freq, total, outputPath);
 
-    std::cout << "Done. Unique words: " << freq.size() << ", total occurrences: " << total << "\n";
+    std::cout << "Done. Unique words: " << freq.size() << ", total occurrences: " << total << '\n';
 
+    return 0;
 }
+
