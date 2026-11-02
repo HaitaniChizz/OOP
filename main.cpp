@@ -15,13 +15,12 @@ int main(int argc, char** argv)
     const std::string outputPath = argv[2];
 
     WordCounter counter;
-    WordFreq freq = counter.countWords(inputPath);
-    const std::size_t total = counter.totalOccurrences(freq);
+    counter.countWords(inputPath);
 
-    CsvWriter writer;
-    writer.writeCsv(freq, total, outputPath);
+    CsvWriter writer(outputPath);
+    writer.writeCsv(counter.getFrequencies(),counter.getTotal());
 
-    std::cout << "Done. Unique words: " << freq.size() << ", total occurrences: " << total << '\n';
+    std::cout << "Done. Unique words: " << counter.getFrequencies().size() << ", total occurrences: " << counter.getTotal() << '\n';
 
     return 0;
 }

@@ -1,16 +1,18 @@
 #include "counter.h"
 #include "utils.h"
-#include <algorithm>
-#include <cctype>
+
 #include <fstream>
 #include <iomanip>
+#include <list>
 #include <string>
-#include <vector>
+#include <utility>
 
-WordFreq WordCounter::countWords(const std::string& inputPath) const
+void WordCounter::countWords(const std::string& inputPath)
 {
+    freq.clear();
+    total = 0;
+
     std::ifstream file(inputPath);
-    WordFreq freq;
     std::string line;
 
     while (std::getline(file, line))
@@ -26,6 +28,7 @@ WordFreq WordCounter::countWords(const std::string& inputPath) const
             else if (!word.empty())
             {
                 ++freq[word];
+                ++total;
                 word.clear();
             }
         }
@@ -33,39 +36,41 @@ WordFreq WordCounter::countWords(const std::string& inputPath) const
         if (!word.empty())
         {
             ++freq[word];
+            ++total;
         }
     }
-
-    return freq;
 }
 
-std::size_t WordCounter::totalOccurrences(const WordFreq& freq) const
+std::size_t WordCounter::getTotal() const
 {
-    std::size_t total = 0;
-
-    for (const auto& p : freq)
-    {
-        total += p.second;
-    }
-
     return total;
 }
 
-void CsvWriter::writeCsv(const WordFreq& freq, std::size_t totalWords, const std::string& outputPath) const
+const WordFreq& WordCounter::getFrequencies() const
+{
+    return freq;
+}
+
+CsvWriter::CsvWriter(const std::string& path)
+    : outputPath(path)
+{
+}
+
+void CsvWriter::writeCsv(const WordFreq& freq, std::size_t totalWords) const
 {
     std::ofstream file(outputPath);
 
-    std::vector<std::pair<std::string, std::size_t>> sorted(freq.begin(), freq.end());
+    std::list<std::pair<std::string, std::size_t>> sorted(freq.begin(), freq.end());
 
-    std::sort(sorted.begin(), sorted.end(), [](const auto& a, const auto& b)
+    sorted.sort([](const auto& a, const auto& b)
+    {
+        if (a.second != b.second)
         {
-            if (a.second != b.second)
-            {
-                return a.second > b.second;
-            }
+            return a.second > b.second;
+        }
 
-            return a.first < b.first;
-        });
+        return a.first < b.first;
+    });
 
     file << "Word;Frequency;Frequency(%)\n";
     file << std::fixed << std::setprecision(2);
@@ -77,3 +82,4 @@ void CsvWriter::writeCsv(const WordFreq& freq, std::size_t totalWords, const std
         file << p.first << ';' << p.second << ';' << percent << '\n';
     }
 }
+
