@@ -1,0 +1,5 @@
+# Sound processing configuration
+
+mute 5 10
+mix $2 15
+echo 500 40

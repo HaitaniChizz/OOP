@@ -3,6 +3,8 @@
 *.lib
 *.csv
 *.txt
+!CMakeLists.txt
+!config.txt
 build/
 cmake-build-*/
 .vscode/
