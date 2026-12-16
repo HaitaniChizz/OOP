@@ -1,11 +1,16 @@
-*.exe
 *.out
-*.o
-*.obj
 *.dll
 *.lib
 *.csv
 *.txt
+build/
+cmake-build-*/
+.vscode/
+.idea/
+*.exe
+*.o
+*.obj
+*.wav
 
 /build/
 /bin/
